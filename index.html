@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>雅思学习规划表</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f7f7f5; color: #1a1a1a; line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.2px; }
+  .sub { color: #6b6b6b; font-size: 13px; margin-bottom: 18px; }
+
+  .card {
+    background: #fff; border: 1px solid #e6e6e3; border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 14px; margin: 0 0 12px; color: #444;
+    text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;
+  }
+
+  /* 目标区 */
+  .goal-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .goal-grid label {
+    display: flex; flex-direction: column; font-size: 12px; color: #666; gap: 4px;
+  }
+  .goal-grid input {
+    border: 1px solid #d8d8d4; border-radius: 8px; padding: 8px 10px;
+    font-size: 14px; background: #fafaf8; font-family: inherit;
+  }
+  .goal-grid input:focus { outline: none; border-color: #2563eb; background: #fff; }
+
+  /* 统计 */
+  .stats { display: flex; gap: 24px; flex-wrap: wrap; }
+  .stat { display: flex; flex-direction: column; }
+  .stat .num { font-size: 28px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.5px; }
+  .stat .lbl { font-size: 12px; color: #888; }
+  .progress-wrap {
+    flex: 1; min-width: 200px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  }
+  .progress-bar {
+    height: 8px; background: #ececea; border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #10b981, #059669);
+    width: 0%; transition: width 0.3s ease;
+  }
+
+  /* 每日打卡列表 */
+  .daily-list { list-style: none; padding: 0; margin: 0; }
+  .daily-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 8px; border-bottom: 1px solid #f0f0ee;
+  }
+  .daily-item:last-child { border-bottom: none; }
+  .daily-item input[type="checkbox"] {
+    appearance: none; width: 22px; height: 22px; border: 2px solid #c8c8c4;
+    border-radius: 6px; cursor: pointer; flex-shrink: 0; position: relative;
+    transition: all 0.15s ease;
+  }
+  .daily-item input[type="checkbox"]:hover { border-color: #2563eb; }
+  .daily-item input[type="checkbox"]:checked {
+    background: #10b981; border-color: #10b981;
+  }
+  .daily-item input[type="checkbox"]:checked::after {
+    content: ""; position: absolute; left: 5px; top: 1px;
+    width: 6px; height: 12px; border: solid #fff; border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+  .daily-item .task-text {
+    flex: 1; border: none; background: transparent; font-size: 14px;
+    padding: 4px 0; font-family: inherit; color: #1a1a1a;
+  }
+  .daily-item .task-text:focus { outline: none; border-bottom: 1px dashed #c8c8c4; }
+  .daily-item input[type="checkbox"]:checked ~ .task-text {
+    text-decoration: line-through; color: #aaa;
+  }
+  .daily-item .del {
+    border: none; background: transparent; color: #c0c0bc; cursor: pointer;
+    font-size: 18px; padding: 0 6px; line-height: 1;
+  }
+  .daily-item .del:hover { color: #ef4444; }
+  .add-row {
+    display: flex; gap: 8px; margin-top: 12px;
+  }
+  .add-row input {
+    flex: 1; border: 1px solid #d8d8d4; border-radius: 8px; padding: 8px 10px;
+    font-size: 14px; font-family: inherit; background: #fafaf8;
+  }
+  .add-row input:focus { outline: none; border-color: #2563eb; background: #fff; }
+
+  button.btn {
+    border: 1px solid #d8d8d4; background: #fff; padding: 8px 14px;
+    border-radius: 8px; cursor: pointer; font-size: 13px; font-family: inherit;
+    color: #1a1a1a; transition: all 0.15s;
+  }
+  button.btn:hover { background: #f0f0ee; }
+  button.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  button.btn.primary:hover { background: #333; }
+  button.btn.danger:hover { background: #fef2f2; border-color: #ef4444; color: #ef4444; }
+
+  /* 周计划 */
+  .week-grid {
+    display: grid; grid-template-columns: 90px 1fr 60px; gap: 0;
+  }
+  .week-row {
+    display: contents;
+  }
+  .week-row > div {
+    padding: 10px 12px; border-bottom: 1px solid #f0f0ee;
+    display: flex; align-items: center;
+  }
+  .week-row.today > div { background: #fffbea; }
+  .week-day { font-weight: 600; font-size: 13px; color: #555; }
+  .week-day .date { display: block; font-size: 11px; color: #999; font-weight: 400; margin-top: 2px; }
+  .week-task input {
+    width: 100%; border: none; background: transparent; font-size: 14px;
+    font-family: inherit; padding: 2px 0;
+  }
+  .week-task input:focus { outline: none; border-bottom: 1px dashed #c8c8c4; }
+  .week-check { justify-content: center; }
+  .week-check input[type="checkbox"] {
+    appearance: none; width: 22px; height: 22px; border: 2px solid #c8c8c4;
+    border-radius: 6px; cursor: pointer; position: relative;
+  }
+  .week-check input[type="checkbox"]:checked {
+    background: #10b981; border-color: #10b981;
+  }
+  .week-check input[type="checkbox"]:checked::after {
+    content: ""; position: absolute; left: 5px; top: 1px;
+    width: 6px; height: 12px; border: solid #fff; border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .toolbar {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+  }
+  .countdown {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border-radius: 10px; padding: 10px 14px; display: inline-flex; align-items: center;
+    gap: 10px; font-size: 13px; color: #78350f; font-weight: 500;
+  }
+  .countdown .big { font-size: 22px; font-weight: 700; }
+
+  @media (max-width: 640px) {
+    .goal-grid { grid-template-columns: 1fr; }
+    .stats { gap: 16px; }
+    .week-grid { grid-template-columns: 70px 1fr 50px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>雅思学习规划表</h1>
+  <div class="sub">每天勾掉固定任务，进度自动保存在本机。</div>
+
+  <!-- 目标区 -->
+  <div class="card">
+    <h2>我的目标</h2>
+    <div class="goal-grid">
+      <label>目标总分
+        <input id="goalScore" placeholder="例如 7.0" />
+      </label>
+      <label>考试日期
+        <input id="examDate" type="date" />
+      </label>
+      <label>薄弱项
+        <input id="weakArea" placeholder="例如 写作 Task 2" />
+      </label>
+    </div>
+    <div id="countdownBox" style="margin-top:12px;"></div>
+  </div>
+
+  <!-- 今日打卡 -->
+  <div class="card">
+    <h2>今日打卡 · <span id="todayLabel"></span></h2>
+    <div class="stats" style="margin-bottom:14px;">
+      <div class="stat">
+        <span class="num" id="streakNum">0</span>
+        <span class="lbl">连续打卡天数</span>
+      </div>
+      <div class="stat">
+        <span class="num" id="totalDays">0</span>
+        <span class="lbl">累计完成天数</span>
+      </div>
+      <div class="progress-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#666;">
+          <span>今日进度</span>
+          <span id="progressLabel">0 / 0</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <ul class="daily-list" id="dailyList"></ul>
+
+    <div class="add-row">
+      <input id="newTask" placeholder="添加新任务，例如：精听一段 BBC 6 分钟" />
+      <button class="btn primary" id="addBtn">添加</button>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="resetTodayBtn">重置今日打勾</button>
+      <button class="btn danger" id="resetAllBtn">清空所有数据</button>
+    </div>
+  </div>
+
+  <!-- 本周计划 -->
+  <div class="card">
+    <h2>本周计划</h2>
+    <div class="week-grid" id="weekGrid"></div>
+    <div class="toolbar">
+      <button class="btn" id="resetWeekBtn">重置本周打勾</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = "ielts-planner-v1";
+  const todayKey = () => new Date().toISOString().slice(0, 10);
+
+  const defaultTasks = [
+    "听力 · 精听 1 段 + 跟读 (30 分钟)",
+    "阅读 · 真题 1 篇 + 错题分析 (40 分钟)",
+    "写作 · Task 2 大作文 1 段 / 范文背诵",
+    "口语 · Part 2 卡片 1 张录音复盘 (15 分钟)",
+    "单词 · 雅思核心词 50 个 + 复习昨日"
+  ];
+
+  let state = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+      goal: { score: "", date: "", weak: "" },
+      tasks: defaultTasks.map((t, i) => ({ id: "t" + i, text: t })),
+      checks: {},      // { "2026-06-01": { t0: true, ... } }
+      week: {},        // { "2026-W22": { mon: {text, done}, tue: {...} } }
+      completedDays: []
+    };
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // ---------- 目标 ----------
+  const goalScore = document.getElementById("goalScore");
+  const examDate = document.getElementById("examDate");
+  const weakArea = document.getElementById("weakArea");
+  goalScore.value = state.goal.score || "";
+  examDate.value = state.goal.date || "";
+  weakArea.value = state.goal.weak || "";
+  [goalScore, examDate, weakArea].forEach(el =>
+    el.addEventListener("input", () => {
+      state.goal = { score: goalScore.value, date: examDate.value, weak: weakArea.value };
+      save();
+      renderCountdown();
+    })
+  );
+
+  function renderCountdown() {
+    const box = document.getElementById("countdownBox");
+    if (!state.goal.date) { box.innerHTML = ""; return; }
+    const today = new Date(); today.setHours(0,0,0,0);
+    const exam = new Date(state.goal.date);
+    const diff = Math.ceil((exam - today) / 86400000);
+    if (isNaN(diff)) { box.innerHTML = ""; return; }
+    let text;
+    if (diff > 0) text = `距离考试还有 <span class="big">${diff}</span> 天`;
+    else if (diff === 0) text = `<span class="big">今天就是考试日！加油</span>`;
+    else text = `考试已过去 ${-diff} 天`;
+    box.innerHTML = `<div class="countdown">${text}${state.goal.score ? " · 目标 " + state.goal.score : ""}</div>`;
+  }
+  renderCountdown();
+
+  // ---------- 今日打卡 ----------
+  document.getElementById("todayLabel").textContent = todayKey();
+
+  function renderDaily() {
+    const list = document.getElementById("dailyList");
+    const tk = todayKey();
+    const checks = state.checks[tk] || {};
+    list.innerHTML = "";
+    state.tasks.forEach(task => {
+      const li = document.createElement("li");
+      li.className = "daily-item";
+      li.innerHTML = `
+        <input type="checkbox" data-id="${task.id}" ${checks[task.id] ? "checked" : ""}>
+        <input class="task-text" data-id="${task.id}" value="${escapeHtml(task.text)}">
+        <button class="del" data-id="${task.id}" title="删除">×</button>
+      `;
+      list.appendChild(li);
+    });
+
+    list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener("change", e => {
+        const id = e.target.dataset.id;
+        if (!state.checks[tk]) state.checks[tk] = {};
+        state.checks[tk][id] = e.target.checked;
+        save();
+        updateStats();
+      });
+    });
+    list.querySelectorAll(".task-text").forEach(inp => {
+      inp.addEventListener("change", e => {
+        const id = e.target.dataset.id;
+        const t = state.tasks.find(x => x.id === id);
+        if (t) { t.text = e.target.value; save(); }
+      });
+    });
+    list.querySelectorAll(".del").forEach(btn => {
+      btn.addEventListener("click", e => {
+        const id = e.target.dataset.id;
+        state.tasks = state.tasks.filter(x => x.id !== id);
+        save();
+        renderDaily();
+        updateStats();
+      });
+    });
+
+    updateStats();
+  }
+
+  function updateStats() {
+    const tk = todayKey();
+    const checks = state.checks[tk] || {};
+    const total = state.tasks.length;
+    const done = state.tasks.filter(t => checks[t.id]).length;
+    document.getElementById("progressLabel").textContent = `${done} / ${total}`;
+    document.getElementById("progressFill").style.width = total ? (done/total*100) + "%" : "0%";
+
+    // 累计 + 连续
+    const completedToday = total > 0 && done === total;
+    let cd = state.completedDays.slice();
+    if (completedToday && !cd.includes(tk)) { cd.push(tk); state.completedDays = cd; save(); }
+    if (!completedToday && cd.includes(tk)) { state.completedDays = cd.filter(d => d !== tk); save(); }
+
+    document.getElementById("totalDays").textContent = state.completedDays.length;
+    document.getElementById("streakNum").textContent = computeStreak();
+  }
+
+  function computeStreak() {
+    if (!state.completedDays.length) return 0;
+    const set = new Set(state.completedDays);
+    let streak = 0;
+    let d = new Date();
+    // 如果今天没完成，从昨天开始算
+    if (!set.has(todayKey())) d.setDate(d.getDate() - 1);
+    while (set.has(d.toISOString().slice(0,10))) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    }
+    return streak;
+  }
+
+  document.getElementById("addBtn").addEventListener("click", () => {
+    const inp = document.getElementById("newTask");
+    const val = inp.value.trim();
+    if (!val) return;
+    const id = "t" + Date.now();
+    state.tasks.push({ id, text: val });
+    inp.value = "";
+    save();
+    renderDaily();
+  });
+  document.getElementById("newTask").addEventListener("keydown", e => {
+    if (e.key === "Enter") document.getElementById("addBtn").click();
+  });
+
+  document.getElementById("resetTodayBtn").addEventListener("click", () => {
+    state.checks[todayKey()] = {};
+    save();
+    renderDaily();
+  });
+
+  document.getElementById("resetAllBtn").addEventListener("click", () => {
+    if (!confirm("确定清空所有数据？包括目标、任务、打卡记录、周计划。此操作不可撤销。")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  renderDaily();
+
+  // ---------- 本周计划 ----------
+  const weekDays = [
+    { key: "mon", name: "周一" },
+    { key: "tue", name: "周二" },
+    { key: "wed", name: "周三" },
+    { key: "thu", name: "周四" },
+    { key: "fri", name: "周五" },
+    { key: "sat", name: "周六" },
+    { key: "sun", name: "周日" }
+  ];
+
+  function getWeekKey() {
+    const d = new Date();
+    const day = (d.getDay() + 6) % 7; // 周一=0
+    const monday = new Date(d); monday.setDate(d.getDate() - day);
+    return monday.toISOString().slice(0, 10);
+  }
+  function getDateFor(idx) {
+    const d = new Date();
+    const day = (d.getDay() + 6) % 7;
+    const monday = new Date(d); monday.setDate(d.getDate() - day);
+    monday.setDate(monday.getDate() + idx);
+    return monday;
+  }
+
+  function renderWeek() {
+    const wk = getWeekKey();
+    if (!state.week[wk]) state.week[wk] = {};
+    const wkData = state.week[wk];
+    const grid = document.getElementById("weekGrid");
+    grid.innerHTML = "";
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    weekDays.forEach((d, i) => {
+      if (!wkData[d.key]) wkData[d.key] = { text: "", done: false };
+      const dateObj = getDateFor(i);
+      const dateStr = (dateObj.getMonth()+1) + "/" + dateObj.getDate();
+      const row = document.createElement("div");
+      row.className = "week-row" + (i === todayIdx ? " today" : "");
+      row.innerHTML = `
+        <div class="week-day">${d.name}<span class="date">${dateStr}</span></div>
+        <div class="week-task"><input data-day="${d.key}" placeholder="今日重点..." value="${escapeHtml(wkData[d.key].text)}"></div>
+        <div class="week-check"><input type="checkbox" data-day="${d.key}" ${wkData[d.key].done ? "checked" : ""}></div>
+      `;
+      grid.appendChild(row);
+    });
+
+    grid.querySelectorAll('.week-task input').forEach(inp => {
+      inp.addEventListener("change", e => {
+        wkData[e.target.dataset.day].text = e.target.value;
+        save();
+      });
+    });
+    grid.querySelectorAll('.week-check input').forEach(cb => {
+      cb.addEventListener("change", e => {
+        wkData[e.target.dataset.day].done = e.target.checked;
+        save();
+      });
+    });
+  }
+
+  document.getElementById("resetWeekBtn").addEventListener("click", () => {
+    const wk = getWeekKey();
+    if (state.week[wk]) {
+      Object.keys(state.week[wk]).forEach(k => { state.week[wk][k].done = false; });
+      save();
+      renderWeek();
+    }
+  });
+
+  renderWeek();
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
+  }
+})();
+</script>
+</body>
+</html>
