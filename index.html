@@ -149,6 +149,24 @@
   }
   .countdown .big { font-size: 22px; font-weight: 700; }
 
+  /* 鼓励语 */
+  .motto {
+    background: linear-gradient(135deg, #fdf2f8, #fce7f3);
+    border: 1px solid #fbcfe8;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .motto .quote {
+    font-size: 16px; color: #831843; line-height: 1.6;
+    font-weight: 500; letter-spacing: 0.2px;
+  }
+  .motto .sign {
+    margin-top: 10px; text-align: right; color: #be185d;
+    font-size: 13px; font-style: italic;
+  }
+
   @media (max-width: 640px) {
     .goal-grid { grid-template-columns: 1fr; }
     .stats { gap: 16px; }
@@ -160,6 +178,12 @@
 <div class="wrap">
   <h1>雅思学习规划表</h1>
   <div class="sub">每天勾掉固定任务，进度自动保存在本机。</div>
+
+  <!-- 每日鼓励 -->
+  <div class="motto">
+    <div class="quote" id="mottoQuote"></div>
+    <div class="sign">—— 哥哥</div>
+  </div>
 
   <!-- 目标区 -->
   <div class="card">
@@ -227,6 +251,50 @@
 (function() {
   const STORAGE_KEY = "ielts-planner-v1";
   const todayKey = () => new Date().toISOString().slice(0, 10);
+
+  // ---------- 每日鼓励语 ----------
+  const mottos = [
+    "今天少一点焦虑，多一点笨办法。坐下来，先翻开第一页。",
+    "听不懂的那段，再听一遍。第二遍永远比第一遍听得清。",
+    "写作不是天赋，是把同一个句型练到能闭着眼睛写出来。",
+    "口语磕巴没关系，重要的是嘴别停。考官不扣“停顿少”的分。",
+    "单词背了忘是正常的，忘了再背就是雅思。",
+    "你不用比别人聪明，你只要比昨天的自己多做一道题。",
+    "状态差的时候就做听力，听力不挑心情。",
+    "Task 2 的高分秘诀只有一个：观点先想清楚，再动笔。",
+    "考前三个月才是真正的开始，现在就是三个月前的某一天。",
+    "复盘比刷题重要。错过一次的题，第二次还会错。",
+    "雅思不是考英语，是考你能不能稳定输出。稳定来自重复。",
+    "你今天不想学的样子，和你将来想要的生活，一点都不像。",
+    "口语 Part 2 多录几遍自己听，比对着答案改有用十倍。",
+    "阅读做不完？先练 section 1 限时 17 分钟拿满分，再说速度。",
+    "今天的小作文，明天的大作文，后天的口语 Part 3——一步一步来。",
+    "记住，6.5 和 7.0 之间差的不是单词量，是熟练度。",
+    "学不进去的时候，至少把昨天的错题再看一遍。",
+    "考试那天的你，会感谢今天没偷懒的你。",
+    "每天 3 小时，比周末 10 小时管用。坚持比强度重要。",
+    "你不是在为雅思学习，是在为以后能选择的人生学习。",
+    "今天的目标不是学多少，是别中断。打个勾就赢了。",
+    "写作模板别背太多，把一个模板用到滚瓜烂熟比 10 个半生不熟强。",
+    "听力跟读练到能脱口而出，口语自然就上来了。",
+    "看到题目第一反应是“会”还是“难”，决定了你最后的分数。",
+    "睡眠也是复习的一部分。今天 12 点前睡。",
+    "Part 1 别想着秀词汇，自然、流畅、能听懂就够分。",
+    "雅思最公平的地方在于：它只看你做了什么，不看你是谁。",
+    "进度慢不可怕，方向对就行。今天比昨天进步一点点。",
+    "别让“我今天状态不好”成为口头禅。坐下，开始，状态自己会来。",
+    "考过的人都说不难，没考过的都说难。差的就是动手的那一步。",
+    "你不是在准备考试，你是在为自己赢一张选择权。"
+  ];
+
+  function showMotto() {
+    // 用日期作为种子，每天固定一句但每天会换
+    const today = new Date();
+    const seed = today.getFullYear() * 10000 + (today.getMonth()+1) * 100 + today.getDate();
+    const idx = seed % mottos.length;
+    document.getElementById("mottoQuote").textContent = "「 " + mottos[idx] + " 」";
+  }
+  showMotto();
 
   const defaultTasks = [
     "听力 · 精听 1 段 + 跟读 (30 分钟)",
